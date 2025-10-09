@@ -1,0 +1,15 @@
+filght_demo\queue.o: ..\Mid\FreeRTOS\Source\queue.c
+filght_demo\queue.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
+filght_demo\queue.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
+filght_demo\queue.o: ../Mid/FreeRTOS/include/FreeRTOS.h
+filght_demo\queue.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
+filght_demo\queue.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
+filght_demo\queue.o: ../Mid/FreeRTOS/FreeRTOSConfig.h
+filght_demo\queue.o: ../Mid/FreeRTOS/include/projdefs.h
+filght_demo\queue.o: ../Mid/FreeRTOS/include/portable.h
+filght_demo\queue.o: ../Mid/FreeRTOS/include/deprecated_definitions.h
+filght_demo\queue.o: ../Mid/FreeRTOS/Portable/portmacro.h
+filght_demo\queue.o: ../Mid/FreeRTOS/include/mpu_wrappers.h
+filght_demo\queue.o: ../Mid/FreeRTOS/include/task.h
+filght_demo\queue.o: ../Mid/FreeRTOS/include/list.h
+filght_demo\queue.o: ../Mid/FreeRTOS/include/queue.h

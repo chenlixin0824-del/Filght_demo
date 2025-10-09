@@ -1,0 +1,12 @@
+filght_demo\list.o: ..\Mid\FreeRTOS\Source\list.c
+filght_demo\list.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
+filght_demo\list.o: ../Mid/FreeRTOS/include/FreeRTOS.h
+filght_demo\list.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
+filght_demo\list.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
+filght_demo\list.o: ../Mid/FreeRTOS/FreeRTOSConfig.h
+filght_demo\list.o: ../Mid/FreeRTOS/include/projdefs.h
+filght_demo\list.o: ../Mid/FreeRTOS/include/portable.h
+filght_demo\list.o: ../Mid/FreeRTOS/include/deprecated_definitions.h
+filght_demo\list.o: ../Mid/FreeRTOS/Portable/portmacro.h
+filght_demo\list.o: ../Mid/FreeRTOS/include/mpu_wrappers.h
+filght_demo\list.o: ../Mid/FreeRTOS/include/list.h
