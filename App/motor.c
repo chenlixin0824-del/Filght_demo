@@ -1,70 +1,52 @@
 #include "motor.h"
 #include "remote_lora.h"
+#define CLAMP(value, min, max)  ((value) < (min) ? (min) : ((value) > (max) ? (max) : (value)))
+
 
 Motor_t g_motor[4] = {0};
 
 
+typedef struct {
+    GPIO_TypeDef *port;
+    uint16_t pin;
+    uint32_t channel;
+} MotorConfig_t;
+
+static const MotorConfig_t motor_cfg[4] = {
+    {M_DIR_LF_GPIO_Port, M_DIR_LF_Pin, CHANNEL_LF},
+    {M_DIR_LB_GPIO_Port, M_DIR_LB_Pin, CHANNEL_LB},
+    {M_DIR_RF_GPIO_Port, M_DIR_RF_Pin, CHANNEL_RF},
+    {M_DIR_RB_GPIO_Port, M_DIR_RB_Pin, CHANNEL_RB}
+};
+
 void Motor_Init(void)
 {
-    g_motor[M_LF_INDEX] = (Motor_t){M_DIR_LF_GPIO_Port,
-                                    M_DIR_LF_Pin,
-                                    &M_PWM_TIM,
-                                    CHANNEL_LF,
-                                    M_DIR_B,
-                                    0.0f,
-                                    0.0f,
-                                    0.0f,
-                                    0.0f};
-    g_motor[M_LB_INDEX] = (Motor_t){M_DIR_LB_GPIO_Port,
-                                    M_DIR_LB_Pin,
-                                    &M_PWM_TIM,
-                                    CHANNEL_LB,
-                                    M_DIR_B,
-                                    0.0f,
-                                    0.0f,
-                                    0.0f,
-                                    0.0f};
-    g_motor[M_RF_INDEX] = (Motor_t){M_DIR_RF_GPIO_Port,
-                                    M_DIR_RF_Pin,
-                                    &M_PWM_TIM,
-                                    CHANNEL_RF,
-                                    M_DIR_B,
-                                    0.0f,
-                                    0.0f,
-                                    0.0f,
-                                    0.0f};
-    g_motor[M_RB_INDEX] = (Motor_t){M_DIR_RB_GPIO_Port,
-                                    M_DIR_RB_Pin,
-                                    &M_PWM_TIM,
-                                    CHANNEL_RB,
-                                    M_DIR_B,
-                                    0.0f,
-                                    0.0f,
-                                    0.0f,
-                                    0.0f};
-
-    // 启动电机PWM输出
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 4; ++i)
     {
+        g_motor[i].dirPort = motor_cfg[i].port;
+        g_motor[i].dirPin = motor_cfg[i].pin;
+        g_motor[i].pwmTim = &M_PWM_TIM;
+        g_motor[i].pwmChannel = motor_cfg[i].channel;
+        g_motor[i].dir = M_DIR_F;
+        g_motor[i].targetSpeed = 0.0f;
+        g_motor[i].targetPwm = 0.0f;
+        g_motor[i].currentSpeed = 0.0f;
+        g_motor[i].currentPwm = 0.0f;
         HAL_TIM_PWM_Start(g_motor[i].pwmTim, g_motor[i].pwmChannel);
     }
 }
 
+static inline float map_speed_to_pwm(float speed)
+{
+    speed = CLAMP(speed, M_MIN_SPEED, M_MAX_SPEED);
+    float pwm = (speed / M_MAX_SPEED) * M_MAX_PWM;
+    return CLAMP(pwm, M_MIN_PWM, M_MAX_PWM);
+}
+
 void Motor_SetSpeed(Motor_t *motor, float speed)
 {
-    if (speed > M_MAX_SPEED)
-        speed = M_MAX_SPEED;
-    if (speed < M_MIN_SPEED)
-        speed = M_MIN_SPEED;
-
-    float pwm = (speed / M_MAX_SPEED) * M_MAX_PWM;
-    if (pwm > M_MAX_PWM)
-        pwm = M_MAX_PWM;
-    if (pwm < M_MIN_PWM)
-        pwm = M_MIN_PWM;
-
+    float pwm = map_speed_to_pwm(speed);
     __HAL_TIM_SET_COMPARE(motor->pwmTim, motor->pwmChannel, (uint32_t)pwm);
-
     motor->targetSpeed = speed;
     motor->targetPwm = pwm;
 }
@@ -101,71 +83,57 @@ void Motors_SetDir(MotorDir_t *dirs)
 
 void Set_MotorsStatus(void)
 {
+    float baseSpeed = (float)g_ParseLoraPacket.speed;
     Remote_Dir dir = g_ParseLoraPacket.dir;
+
+    float LF_speed = 0.0f, LB_speed = 0.0f, RF_speed = 0.0f, RB_speed = 0.0f;
+    MotorDir_t LF_dir = M_DIR_F, LB_dir = M_DIR_F, RF_dir = M_DIR_F, RB_dir = M_DIR_F;
+
     switch (dir)
     {
-    case REMOTE_NONE | REMOTE_STOP:
-        g_motor[M_LF_INDEX].dir = M_DIR_F;
-        g_motor[M_LF_INDEX].targetSpeed = 0.0f;
-        g_motor[M_LB_INDEX].dir = M_DIR_F;
-        g_motor[M_LB_INDEX].targetSpeed = 0.0f;
-        g_motor[M_RF_INDEX].dir = M_DIR_F;
-        g_motor[M_RF_INDEX].targetSpeed = 0.0f;
-        g_motor[M_RB_INDEX].dir = M_DIR_F;
-        g_motor[M_RB_INDEX].targetSpeed = 0.0f;
-        break;
     case REMOTE_FORWARD:
-        g_motor[M_LF_INDEX].dir = M_DIR_F;
-        g_motor[M_LF_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
-        g_motor[M_LB_INDEX].dir = M_DIR_F;
-        g_motor[M_LB_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
-        g_motor[M_RF_INDEX].dir = M_DIR_F;
-        g_motor[M_RF_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
-        g_motor[M_RB_INDEX].dir = M_DIR_F;
-        g_motor[M_RB_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
+        LF_speed = LB_speed = RF_speed = RB_speed = baseSpeed;
+        LF_dir = LB_dir = RF_dir = RB_dir = M_DIR_F;
         break;
+
     case REMOTE_BACKWARD:
-        g_motor[M_LF_INDEX].dir = M_DIR_B;
-        g_motor[M_LF_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
-        g_motor[M_LB_INDEX].dir = M_DIR_B;
-        g_motor[M_LB_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
-        g_motor[M_RF_INDEX].dir = M_DIR_B;
-        g_motor[M_RF_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
-        g_motor[M_RB_INDEX].dir = M_DIR_B;
-        g_motor[M_RB_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
+        LF_speed = LB_speed = RF_speed = RB_speed = baseSpeed;
+        LF_dir = LB_dir = RF_dir = RB_dir = M_DIR_B;
         break;
+
     case REMOTE_LEFT:
-        g_motor[M_LF_INDEX].dir = M_DIR_F;
-        g_motor[M_LF_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed + TURN_SPEED_OFFSET;
-        g_motor[M_LB_INDEX].dir = M_DIR_F;
-        g_motor[M_LB_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed + TURN_SPEED_OFFSET;
-        g_motor[M_RF_INDEX].dir = M_DIR_F;
-        g_motor[M_RF_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
-        g_motor[M_RB_INDEX].dir = M_DIR_F;
-        g_motor[M_RB_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
+        LF_speed = LB_speed = baseSpeed + TURN_SPEED_OFFSET;
+        RF_speed = RB_speed = baseSpeed;
+        LF_dir = LB_dir = RF_dir = RB_dir = M_DIR_F;
         break;
+
     case REMOTE_RIGHT:
-        g_motor[M_LF_INDEX].dir = M_DIR_F;
-        g_motor[M_LF_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
-        g_motor[M_LB_INDEX].dir = M_DIR_F;
-        g_motor[M_LB_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed;
-        g_motor[M_RF_INDEX].dir = M_DIR_F;
-        g_motor[M_RF_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed + TURN_SPEED_OFFSET;
-        g_motor[M_RB_INDEX].dir = M_DIR_F;
-        g_motor[M_RB_INDEX].targetSpeed = (float)g_ParseLoraPacket.speed + TURN_SPEED_OFFSET;
+        LF_speed = LB_speed = baseSpeed;
+        RF_speed = RB_speed = baseSpeed + TURN_SPEED_OFFSET;
+        LF_dir = LB_dir = RF_dir = RB_dir = M_DIR_F;
         break;
+
+    case REMOTE_NONE:
+    case REMOTE_STOP:
     default:
-        g_motor[M_LF_INDEX].dir = M_DIR_F;
-        g_motor[M_LF_INDEX].targetSpeed = 0.0f;
-        g_motor[M_LB_INDEX].dir = M_DIR_F;
-        g_motor[M_LB_INDEX].targetSpeed = 0.0f;
-        g_motor[M_RF_INDEX].dir = M_DIR_F;
-        g_motor[M_RF_INDEX].targetSpeed = 0.0f;
-        g_motor[M_RB_INDEX].dir = M_DIR_F;
-        g_motor[M_RB_INDEX].targetSpeed = 0.0f;
+        LF_speed = LB_speed = RF_speed = RB_speed = 0.0f;
+        LF_dir = LB_dir = RF_dir = RB_dir = M_DIR_F;
         break;
     }
+
+    g_motor[M_LF_INDEX].dir = LF_dir;
+    g_motor[M_LF_INDEX].targetSpeed = LF_speed;
+
+    g_motor[M_LB_INDEX].dir = LB_dir;
+    g_motor[M_LB_INDEX].targetSpeed = LB_speed;
+
+    g_motor[M_RF_INDEX].dir = RF_dir;
+    g_motor[M_RF_INDEX].targetSpeed = RF_speed;
+
+    g_motor[M_RB_INDEX].dir = RB_dir;
+    g_motor[M_RB_INDEX].targetSpeed = RB_speed;
 }
+
 
 void Set_MotorsControl(void)
 {

@@ -129,7 +129,8 @@ void App_Task_SetRobotStatus(void *argument)
         // g_robot.targetDir = ROBOT_FORWARD;
         // g_robot.targetSpeed = 800.0f;
 
-        printf("Robot targetDir = %d, targetSpeed = %.2f\r\n", g_robot.targetDir, g_robot.targetSpeed);
+        // printf("Robot targetDir = %d, targetSpeed = %.2f\r\n", g_robot.targetDir, g_robot.targetSpeed);
+        // printf("=================================================================lf_motor.dir = %d\r\n",g_motor[0].dir);
         vTaskDelayUntil(&pxPreviousWakeTime, 500);
     }
 }
