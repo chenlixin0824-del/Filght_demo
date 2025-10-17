@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "dma.h"
+#include "i2c.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
@@ -29,6 +30,7 @@
 #include "remote_lora.h"
 #include "command.h"
 #include <stdio.h>
+#include "app_mpu6050.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -59,6 +61,11 @@ void SystemClock_Config(void);
 //  int __io_putchar(int ch)
 //  {
 //      HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1,1000); // 使用你的UART句柄
+//      return ch;
+//  }
+//  int fputc(int ch, FILE *f)
+//  {
+//        HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1,1000); // 使用你的UART句柄
 //      return ch;
 //  }
 /* USER CODE END PFP */
@@ -117,6 +124,7 @@ int main(void)
   MX_USART2_UART_Init();
   MX_TIM2_Init();
   MX_USART1_UART_Init();
+  MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
 
 
@@ -127,8 +135,11 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  // App_MPU6050_Init();
   while (1)
   {
+    // App_MPU6050_Proc();
+    // HAL_Delay(100);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

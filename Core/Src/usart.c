@@ -24,7 +24,7 @@
 int fputc(int ch, FILE *f)
 {
    /* 发送一个字节数据到串口DEBUG_USART */
-   HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 1000);
+   HAL_UART_Transmit(&huart2, (uint8_t *)&ch, 1, 1000);
    return (ch);
 }
 /* USER CODE END 0 */
@@ -237,5 +237,4 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* uartHandle)
 }
 
 /* USER CODE BEGIN 1 */
-
 /* USER CODE END 1 */

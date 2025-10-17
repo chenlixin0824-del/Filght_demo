@@ -24,11 +24,13 @@ filght_demo\main.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma_ex.h
 filght_demo\main.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_cortex.h
 filght_demo\main.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash.h
 filght_demo\main.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h
+filght_demo\main.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_i2c.h
 filght_demo\main.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_pwr.h
 filght_demo\main.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
 filght_demo\main.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
 filght_demo\main.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
 filght_demo\main.o: ../Core/Inc/dma.h
+filght_demo\main.o: ../Core/Inc/i2c.h
 filght_demo\main.o: ../Core/Inc/tim.h
 filght_demo\main.o: ../Core/Inc/usart.h
 filght_demo\main.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdio.h
@@ -46,3 +48,4 @@ filght_demo\main.o: ../Mid/FreeRTOS/include/list.h
 filght_demo\main.o: ../App/remote_lora.h
 filght_demo\main.o: ../App/command.h
 filght_demo\main.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
+filght_demo\main.o: ../App/app_mpu6050.h

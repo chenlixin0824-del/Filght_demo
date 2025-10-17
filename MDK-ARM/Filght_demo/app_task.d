@@ -35,6 +35,7 @@ filght_demo\app_task.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma_ex
 filght_demo\app_task.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_cortex.h
 filght_demo\app_task.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash.h
 filght_demo\app_task.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h
+filght_demo\app_task.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_i2c.h
 filght_demo\app_task.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_pwr.h
 filght_demo\app_task.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim.h
 filght_demo\app_task.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_tim_ex.h
@@ -45,3 +46,4 @@ filght_demo\app_task.o: ..\App\robot.h
 filght_demo\app_task.o: ..\App\motor.h
 filght_demo\app_task.o: ../Core/Inc/tim.h
 filght_demo\app_task.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdio.h
+filght_demo\app_task.o: ..\App\app_mpu6050.h

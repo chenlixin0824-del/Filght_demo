@@ -3,6 +3,7 @@
 #include "robot.h"
 #include "motor.h"
 #include <stdio.h>
+#include "app_mpu6050.h"
 
 extern uint8_t init_flag;
 
@@ -27,8 +28,20 @@ TaskHandle_t task_set_motors_handle;
 #define TASK_set_motors_PRIORITY 3
 void App_Task_SetMotors(void *pvParameters);
 
+TaskHandle_t task_imu_handle;
+#define TASK_IMU_STACK 512
+#define TASK_IMU_PRIORITY 3
+void App_Task_IMU(void *pvParameters);
+
 void App_Task_Init(void)
 {
+	Lora_Init();
+
+    Motor_Init();
+
+    App_MPU6050_Init();
+	
+	
     /* 1、创建起始任务 */
     xTaskCreate(
         (TaskFunction_t)App_Task_Start,
@@ -37,14 +50,6 @@ void App_Task_Init(void)
         (void *)NULL,
         (UBaseType_t)START_TASK_PRIORITY,
         (TaskHandle_t *)&start_task_handle);
-
-    
-    
-
-    Lora_Init();
-
-    Motor_Init();
-
     init_flag = 1;
 
     /* 2、启动调度器 */
@@ -79,7 +84,15 @@ void App_Task_Start(void *pvParameters)
         (configSTACK_DEPTH_TYPE)TASK_set_motors_STACK,
         (void *)NULL,
         (UBaseType_t)TASK_set_motors_PRIORITY,
-        (TaskHandle_t *)&task_set_motors_handle);             
+        (TaskHandle_t *)&task_set_motors_handle);     
+        
+    xTaskCreate(
+        (TaskFunction_t)App_Task_IMU,
+        (char *)"App_Task_IMU",
+        (configSTACK_DEPTH_TYPE)TASK_IMU_STACK,
+        (void *)NULL,
+        (UBaseType_t)TASK_IMU_PRIORITY,
+        (TaskHandle_t *)&task_imu_handle);
 
     vTaskDelete(NULL);
 
@@ -92,26 +105,27 @@ void App_Task_ParseLoraPacket(void *argument){
     /* 获取当前时间 */
     TickType_t pxPreviousWakeTime = xTaskGetTickCount();
 	uint8_t commandLength = 0;
+
     for(;;){
         // 1.获取完整数据包
         commandLength = Command_GetCommand(command);
         
         if (commandLength == 0)
         {
-            vTaskDelayUntil(&pxPreviousWakeTime, 2);
+            vTaskDelayUntil(&pxPreviousWakeTime, 10);
             continue;
         }
         // 2.校验数据包
         uint8_t check = LORA_CheckPacket(command);
         if(!check){
-            vTaskDelayUntil(&pxPreviousWakeTime, 2);
+            vTaskDelayUntil(&pxPreviousWakeTime, 10);
             continue;
         }
 
         // 3.解析数据包
         Lora_ParsePacket(command);
 
-        vTaskDelayUntil(&pxPreviousWakeTime, 2);
+        vTaskDelayUntil(&pxPreviousWakeTime, 10);
     }
 }
 
@@ -121,6 +135,7 @@ void App_Task_SetRobotStatus(void *argument)
     (void)argument;
     /* 获取当前时间 */
     TickType_t pxPreviousWakeTime = xTaskGetTickCount();
+
     for(;;)
     {
         g_robot.targetDir = (Robot_Dir)g_ParseLoraPacket.dir;
@@ -131,7 +146,7 @@ void App_Task_SetRobotStatus(void *argument)
 
         // printf("Robot targetDir = %d, targetSpeed = %.2f\r\n", g_robot.targetDir, g_robot.targetSpeed);
         // printf("=================================================================lf_motor.dir = %d\r\n",g_motor[0].dir);
-        vTaskDelayUntil(&pxPreviousWakeTime, 500);
+        vTaskDelayUntil(&pxPreviousWakeTime, 3000);
     }
 }
 
@@ -141,12 +156,28 @@ void App_Task_SetMotors(void *argument)
     (void)argument;
     /* 获取当前时间 */
     TickType_t pxPreviousWakeTime = xTaskGetTickCount();
+
     for (;;)
     {
         Set_MotorsStatus();
         // // 设置电机速度和方向
         Set_MotorsControl();
-        vTaskDelayUntil(&pxPreviousWakeTime, 5);
+
+        vTaskDelayUntil(&pxPreviousWakeTime, 1000);
+    }
+}
+
+void App_Task_IMU(void *argument)
+{
+    (void)argument;
+	vTaskDelay(100);
+    /* 获取当前时间 */
+    TickType_t pxPreviousWakeTime = xTaskGetTickCount();
+
+    for (;;)
+    {
+        App_MPU6050_Proc();
+        vTaskDelayUntil(&pxPreviousWakeTime, 1000);
     }
 }
 
